@@ -1,10 +1,10 @@
 import os
-from typing import List, Dict, Any, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import psycopg2
-from psycopg2 import pool, sql, extras
-from psycopg2.extras import RealDictCursor
 from dotenv import load_dotenv
+from psycopg2 import extras, pool, sql
+from psycopg2.extras import RealDictCursor
 
 from aircraft_tracker.api import AeroplanesAPI
 from aircraft_tracker.models import AeroplaneParser
@@ -68,9 +68,7 @@ class DBManager:
         try:
             # Путь к SQL-скрипту (относительно корня проекта)
             script_path = os.path.join(
-                os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-                "sql",
-                "init.sql"
+                os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "sql", "init.sql"
             )
 
             with open(script_path, "r", encoding="utf-8") as f:
@@ -172,7 +170,7 @@ class DBManager:
                               west = EXCLUDED.west, east = EXCLUDED.east
                 RETURNING id;
                 """,
-                (name, south, north, west, east)
+                (name, south, north, west, east),
             )
             country_id = cursor.fetchone()[0]
             return country_id
@@ -209,8 +207,8 @@ class DBManager:
                         plane.baro_altitude,
                         plane.velocity,
                         plane.on_ground,
-                        country_id
-                    )
+                        country_id,
+                    ),
                 )
         finally:
             cursor.close()
@@ -239,15 +237,13 @@ class DBManager:
         cursor = conn.cursor(cursor_factory=RealDictCursor)
 
         try:
-            cursor.execute(
-                """
+            cursor.execute("""
                 SELECT c.name AS country, COUNT(a.id) AS count
                 FROM countries c
                 LEFT JOIN aeroplanes a ON c.id = a.country_id
                 GROUP BY c.id, c.name
                 ORDER BY count DESC;
-                """
-            )
+                """)
             return cursor.fetchall()
         finally:
             cursor.close()
@@ -262,8 +258,7 @@ class DBManager:
         cursor = conn.cursor(cursor_factory=RealDictCursor)
 
         try:
-            cursor.execute(
-                """
+            cursor.execute("""
                 SELECT 
                     a.icao24,
                     a.callsign,
@@ -275,8 +270,7 @@ class DBManager:
                 FROM aeroplanes a
                 LEFT JOIN countries c ON a.country_id = c.id
                 ORDER BY a.velocity DESC NULLS LAST;
-                """
-            )
+                """)
             return cursor.fetchall()
         finally:
             cursor.close()
@@ -291,13 +285,11 @@ class DBManager:
         cursor = conn.cursor()
 
         try:
-            cursor.execute(
-                """
+            cursor.execute("""
                 SELECT AVG(velocity) AS avg_speed
                 FROM aeroplanes
                 WHERE velocity IS NOT NULL;
-                """
-            )
+                """)
             result = cursor.fetchone()
             return result[0] if result and result[0] is not None else None
         finally:
@@ -313,8 +305,7 @@ class DBManager:
         cursor = conn.cursor(cursor_factory=RealDictCursor)
 
         try:
-            cursor.execute(
-                """
+            cursor.execute("""
                 SELECT 
                     a.icao24,
                     a.callsign,
@@ -330,8 +321,7 @@ class DBManager:
                     WHERE velocity IS NOT NULL
                 )
                 ORDER BY a.velocity DESC;
-                """
-            )
+                """)
             return cursor.fetchall()
         finally:
             cursor.close()
@@ -362,7 +352,7 @@ class DBManager:
                 WHERE a.callsign ILIKE %s
                 ORDER BY a.callsign;
                 """,
-                (f"%{keyword}%",)
+                (f"%{keyword}%",),
             )
             return cursor.fetchall()
         finally:
