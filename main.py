@@ -295,4 +295,3 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         print("\n\n👋 Программа завершена пользователем.")
         sys.exit(0)
-
